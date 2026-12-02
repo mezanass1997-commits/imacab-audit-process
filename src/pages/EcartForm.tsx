@@ -360,7 +360,7 @@ export default function EcartForm() {
         </Section>
       </div>
 
-      <div className="safe-bottom fixed inset-x-0 bottom-16 z-20 border-t border-slate-200 bg-white/95 p-3 backdrop-blur dark:border-ink-800 dark:bg-ink-900/95 lg:bottom-0 lg:left-64">
+      <div style={{ bottom: window.matchMedia('(min-width: 1024px)').matches ? 0 : 'calc(4rem + env(safe-area-inset-bottom))' }} className="fixed inset-x-0 z-20 border-t border-slate-200 bg-white/95 p-3 backdrop-blur dark:border-ink-800 dark:bg-ink-900/95 lg:bottom-0 lg:left-64">
         <div className="mx-auto flex max-w-3xl gap-2">
           {!existing && (
             <button className="btn-secondary flex-1" disabled={saving} onClick={() => save(true)}>

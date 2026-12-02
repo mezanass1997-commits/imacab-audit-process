@@ -63,7 +63,7 @@ export function Layout() {
         {!online && <div className="mt-auto flex items-center gap-2 text-sm font-semibold text-amber-300"><WifiOff size={16} />Hors ligne – données locales</div>}
       </aside>
 
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 bg-ink-900 px-4 text-white shadow lg:hidden">
+      <header style={{ paddingTop: 'env(safe-area-inset-top)', height: 'calc(3.5rem + env(safe-area-inset-top))' }} className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 bg-ink-900 px-4 text-white shadow lg:hidden">
         <Brand />
         <div className="flex items-center gap-1">
           {!online && <span className="flex items-center gap-1 rounded-full bg-amber-500/20 px-2.5 py-1 text-xs font-bold text-amber-300"><WifiOff size={14} />Hors ligne</span>}
