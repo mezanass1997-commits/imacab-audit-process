@@ -1,0 +1,6 @@
+{
+  "appId": "com.imacab.auditprocess",
+  "appName": "IMACAB Audit Process",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#ffffff" }
+}
