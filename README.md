@@ -7,6 +7,7 @@ sur le même modèle que *IMACAB Gemba Walk*.
 
 - **Zones** : IND, THS, DOM, PVC, MT, COR (code, libellé et couleur modifiables).
 - **Machines** : ajout unitaire ou en masse (une machine par ligne, ou `Code ; Nom`), activation / désactivation.
+- **Import / export Excel des machines** : tableau `ZONE | MACHINE` (+ `CODE`, `ACTIVE` facultatifs). À l'import, les zones inconnues sont créées automatiquement, les doublons ignorés, et un aperçu est affiché avant validation. Un modèle vide est téléchargeable.
 - **Saisie d'écart** sur une zone entière ou sur une machine :
   - catégorie avec constats types issus des audits 2024 → 2026 (énergie, sécurité machine, électrique, déchets…),
   - référentiel ISO 9001 / 45001 / 50001 / 14001 et clause d'exigence pré-remplie,

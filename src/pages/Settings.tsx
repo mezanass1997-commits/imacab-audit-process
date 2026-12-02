@@ -76,7 +76,7 @@ export default function Settings() {
         <button className="btn-ghost mt-2 w-full !text-red-600" onClick={() => setReset(true)}><Trash2 size={18} />Réinitialiser toutes les données</button>
       </section>
 
-      <p className="pt-2 text-center text-xs text-slate-400">IMACAB Audit Process v1.0.0</p>
+      <p className="pt-2 text-center text-xs text-slate-400">IMACAB Audit Process v1.1.0</p>
 
       <Confirm open={!!restoreFile} onClose={() => setRestoreFile(null)} danger title="Restaurer la sauvegarde ?" confirmLabel="Restaurer"
         text="Toutes les données actuelles de cet appareil seront remplacées par celles de la sauvegarde."

@@ -1,11 +1,13 @@
-import { ChevronRight, Factory, ListPlus, Pencil, Plus, Search } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronRight, Download, Factory, FileSpreadsheet, ListPlus, Loader2, Pencil, Plus, Search, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Confirm, Empty, Modal, PageTitle } from '../components/ui';
+import { Confirm, Empty, Modal, PageTitle, Toast } from '../components/ui';
 import { ZONE_COLORS } from '../lib/constants';
 import { db, uid } from '../lib/db';
 import { useData } from '../lib/data';
 import type { Machine, Zone } from '../lib/types';
+import { applyMachinesImport, exportMachinesExcel, readMachinesExcel, type ImportPreview } from '../lib/machinesExcel';
+import { saveFile, stamp } from '../lib/share';
 import { cx, norm } from '../lib/utils';
 
 export default function Machines() {
@@ -15,6 +17,29 @@ export default function Machines() {
   const [edit, setEdit] = useState<Machine | null>(null);
   const [bulk, setBulk] = useState(false);
   const [zoneEdit, setZoneEdit] = useState<Zone | null>(null);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const flash = (m: string) => {
+    setToast(m);
+    setTimeout(() => setToast(null), 3000);
+  };
+  const doExport = async (template: boolean) => {
+    const blob = await exportMachinesExcel(data.zones, data.machines, template);
+    await saveFile(blob, template ? 'Modele_Machines.xlsx' : `Machines_${stamp()}.xlsx`);
+  };
+  const onFile = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy(true);
+    try {
+      setPreview(await readMachinesExcel(f, data.zones, data.machines));
+    } catch (err) {
+      flash('Fichier illisible : ' + (err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (data.loading) return <div className="py-20 text-center text-slate-400">Chargement…</div>;
   const open = new Map<string, number>();
@@ -57,6 +82,21 @@ export default function Machines() {
         })}
       </div>
 
+      <div className="mb-3 grid grid-cols-3 gap-2">
+        <button className="btn-secondary !min-h-[44px] !px-2 text-sm" disabled={busy} onClick={() => fileRef.current?.click()}>
+          {busy ? <Loader2 size={17} className="animate-spin" /> : <Upload size={17} />}Importer Excel
+        </button>
+        <button className="btn-secondary !min-h-[44px] !px-2 text-sm" disabled={!data.machines.length} onClick={() => doExport(false)}>
+          <Download size={17} />Exporter Excel
+        </button>
+        <button className="btn-secondary !min-h-[44px] !px-2 text-sm" onClick={() => doExport(true)}>
+          <FileSpreadsheet size={17} />Modèle
+        </button>
+      </div>
+      <input ref={fileRef} type="file" className="hidden"
+        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+
       {zoneId && (
         <div className="mb-3 flex flex-wrap gap-2">
           <Link to={`/ecart/nouveau?zone=${zoneId}`} className="btn-secondary !min-h-[40px] text-sm">+ Écart sur la zone {data.zoneMap.get(zoneId)?.code}</Link>
@@ -95,6 +135,11 @@ export default function Machines() {
 
       {edit && <MachineModal key={edit.id || 'new'} machine={edit} onClose={() => setEdit(null)} />}
       <BulkModal open={bulk} onClose={() => setBulk(false)} defaultZone={zoneId || data.zones[0]?.id || ''} />
+      {preview && (
+        <ImportModal preview={preview} onClose={() => setPreview(null)}
+          onDone={(n) => { setPreview(null); flash(n); }} />
+      )}
+      <Toast msg={toast} />
       {zoneEdit && <ZoneModal key={zoneEdit.id} zone={zoneEdit} onClose={() => setZoneEdit(null)} />}
     </div>
   );
@@ -252,6 +297,64 @@ function ZoneModal({ zone, onClose }: { zone: Zone; onClose: () => void }) {
             ))}
           </div>
         </div>
+      </div>
+    </Modal>
+  );
+}
+
+function ImportModal({ preview: p, onClose, onDone }: { preview: ImportPreview; onClose: () => void; onDone: (msg: string) => void }) {
+  const [saving, setSaving] = useState(false);
+  const nothing = !p.toAdd.length && !p.toUpdate.length;
+  const byZone = new Map<string, number>();
+  p.toAdd.forEach((r) => byZone.set(r.zone, (byZone.get(r.zone) ?? 0) + 1));
+  return (
+    <Modal open onClose={onClose} title="Import des machines"
+      footer={<>
+        <button className="btn-secondary flex-1" onClick={onClose}>Annuler</button>
+        <button className="btn-primary flex-1" disabled={nothing || saving} onClick={async () => {
+          setSaving(true);
+          await applyMachinesImport(p);
+          onDone(`${p.toAdd.length} machine(s) ajoutée(s)` + (p.toUpdate.length ? `, ${p.toUpdate.length} mise(s) à jour` : '') + (p.newZones.length ? `, ${p.newZones.length} zone(s) créée(s)` : '') + ' ✓');
+        }}>Importer</button>
+      </>}>
+      <div className="space-y-3 text-sm">
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="rounded-xl bg-emerald-50 p-2 dark:bg-emerald-500/10"><div className="text-xl font-extrabold text-emerald-700">{p.toAdd.length}</div>Nouvelles</div>
+          <div className="rounded-xl bg-brand-50 p-2 dark:bg-brand-500/10"><div className="text-xl font-extrabold text-brand-700">{p.toUpdate.length}</div>Mises à jour</div>
+          <div className="rounded-xl bg-slate-100 p-2 dark:bg-ink-800"><div className="text-xl font-extrabold text-slate-600">{p.duplicates}</div>Déjà présentes</div>
+        </div>
+        {p.newZones.length > 0 && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 font-semibold text-amber-800 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-300">
+            Nouvelles zones créées automatiquement : {p.newZones.join(', ')}
+          </div>
+        )}
+        {p.errors.length > 0 && (
+          <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-red-700 dark:border-red-500/40 dark:bg-red-500/10 dark:text-red-300">
+            {p.errors.slice(0, 8).map((e) => <div key={e}>• {e}</div>)}
+            {p.errors.length > 8 && <div>… et {p.errors.length - 8} autre(s)</div>}
+          </div>
+        )}
+        {p.toAdd.length > 0 && (
+          <div>
+            <div className="label">Machines à ajouter par zone</div>
+            <div className="flex flex-wrap gap-1.5">
+              {[...byZone.entries()].map(([z, n]) => <span key={z} className="rounded-md bg-slate-100 px-2 py-1 font-bold dark:bg-ink-800">{z} : {n}</span>)}
+            </div>
+            <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-ink-700">
+              <table className="w-full text-left">
+                <thead className="sticky top-0 bg-ink-900 text-white"><tr><th className="px-3 py-1.5">ZONE</th><th className="px-3 py-1.5">MACHINE</th><th className="px-3 py-1.5">CODE</th></tr></thead>
+                <tbody>
+                  {p.toAdd.map((r) => (
+                    <tr key={r.zone + r.machine} className="border-t border-slate-100 dark:border-ink-800">
+                      <td className="px-3 py-1.5 font-bold">{r.zone}</td><td className="px-3 py-1.5">{r.machine}</td><td className="px-3 py-1.5 font-mono text-xs">{r.code}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+        {nothing && !p.errors.length && <div className="text-center text-slate-500">Toutes les machines du fichier existent déjà.</div>}
       </div>
     </Modal>
   );
