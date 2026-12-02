@@ -49,11 +49,3 @@ cd android && ./gradlew assembleDebug
 
 **Lien direct vers le dernier APK :**
 https://github.com/mezanass1997-commits/imacab-audit-process/raw/apk/IMACAB-Audit-Process.apk
-
-## iPhone (iOS)
-
-L'application est publiée comme **PWA** sur GitHub Pages :
-https://mezanass1997-commits.github.io/imacab-audit-process/
-
-Sur iPhone : ouvrir le lien dans **Safari** → bouton **Partager** → **Sur l'écran d'accueil**.
-L'app s'ouvre alors en plein écran, fonctionne hors ligne et garde ses données sur l'appareil.
