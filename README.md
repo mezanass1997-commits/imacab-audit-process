@@ -46,3 +46,6 @@ npx cap add android   # première fois seulement
 npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
+
+**Lien direct vers le dernier APK :**
+https://github.com/mezanass1997-commits/imacab-audit-process/raw/apk/IMACAB-Audit-Process.apk

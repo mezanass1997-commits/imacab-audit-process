@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -46,3 +49,14 @@ jobs:
         with:
           name: IMACAB-Audit-Process-apk
           path: IMACAB-Audit-Process-v*.apk
+
+      - name: Publish APK to the "apk" branch
+        run: |
+          mkdir -p /tmp/apk-branch && cp IMACAB-Audit-Process-v*.apk /tmp/apk-branch/IMACAB-Audit-Process.apk
+          cd /tmp/apk-branch
+          git init -q -b apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add IMACAB-Audit-Process.apk
+          git commit -q -m "APK ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" apk
