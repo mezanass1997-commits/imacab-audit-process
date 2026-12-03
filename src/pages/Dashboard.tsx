@@ -70,7 +70,7 @@ export default function Dashboard() {
         <Empty icon={<ListChecks size={40} />} title="Aucun écart" text="Aucun écart ne correspond aux filtres sélectionnés." />
       ) : (
         <>
-          <div className="mb-3 grid gap-3 lg:grid-cols-2">
+          <div className="mb-3 grid grid-cols-1 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
             {!zone && (
               <section className="card p-4">
                 <h2 className="mb-3 font-bold">Écarts par zone</h2>
@@ -94,11 +94,11 @@ export default function Dashboard() {
 
             <section className="card p-4">
               <h2 className="mb-3 font-bold">Par référentiel</h2>
-              <div className="flex items-center gap-4">
-                <div className="h-48 w-48 shrink-0">
+              <div className="flex items-center gap-3 sm:gap-4">
+                <div className="h-40 w-40 shrink-0 sm:h-48 sm:w-48">
                   <ResponsiveContainer>
                     <PieChart>
-                      <Pie data={s.byRef.filter((r) => r.value)} dataKey="value" nameKey="label" innerRadius={48} outerRadius={80} paddingAngle={2}>
+                      <Pie data={s.byRef.filter((r) => r.value)} dataKey="value" nameKey="label" innerRadius="58%" outerRadius="98%" paddingAngle={2}>
                         {s.byRef.filter((r) => r.value).map((r) => <Cell key={r.id} fill={r.color} />)}
                       </Pie>
                       <Tooltip contentStyle={tooltipStyle} />
@@ -109,7 +109,7 @@ export default function Dashboard() {
                   {s.byRef.map((r) => (
                     <button key={r.id} className="flex w-full items-center gap-2 text-left text-sm" onClick={() => setF({ ...f, referentiel: f.referentiel === r.id ? '' : r.id })}>
                       <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: r.color }} />
-                      <span className="flex-1 truncate font-semibold">{r.label}</span>
+                      <span className="flex-1 truncate font-semibold">ISO {r.id}<span className="hidden font-normal text-slate-500 sm:inline"> · {r.name}</span></span>
                       <span className="font-bold tabular-nums">{r.value}</span>
                     </button>
                   ))}
@@ -202,7 +202,7 @@ export default function Dashboard() {
                 <h2 className="font-bold">Écarts prioritaires <span className="text-sm font-semibold text-slate-500">(majeurs ou en retard)</span></h2>
                 <button className="text-sm font-bold text-brand-600" onClick={() => goList({ statut: 'non_cloture' })}>Tout voir</button>
               </div>
-              <div className="grid gap-2 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 [&>*]:min-w-0">
                 {prioritaires.map((e) => <EcartCard key={e.id} e={e} data={data} />)}
               </div>
             </section>

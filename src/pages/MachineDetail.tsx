@@ -46,7 +46,7 @@ export default function MachineDetail() {
       </div>
 
       {s.total > 0 && (
-        <div className="mb-4 grid gap-3 lg:grid-cols-2">
+        <div className="mb-4 grid grid-cols-1 gap-3 lg:grid-cols-2 [&>*]:min-w-0">
           <section className="card p-4">
             <h2 className="mb-3 font-bold">Par catégorie</h2>
             <div className="space-y-2.5">
@@ -82,7 +82,7 @@ export default function MachineDetail() {
       {shown.length === 0 ? (
         <Empty icon={<CheckCircle2 size={40} />} title={tab === 'ouverts' ? 'Aucun écart ouvert' : 'Aucun écart'} />
       ) : (
-        <div className="grid gap-2 lg:grid-cols-2">{shown.map((e) => <EcartCard key={e.id} e={e} data={data} />)}</div>
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 [&>*]:min-w-0">{shown.map((e) => <EcartCard key={e.id} e={e} data={data} />)}</div>
       )}
       {edit && <MachineModal machine={m} onClose={() => setEdit(false)} />}
     </div>

@@ -175,6 +175,11 @@ export async function buildExcel(list: Ecart[], d: AppData, meta: { titre: strin
     if (!e.action) r.getCell(6).font = { italic: true, color: { argb: 'FFF59E0B' } };
   }
 
+  // Impression : paysage, ajusté à la largeur de la page
+  for (const sheet of wb.worksheets) {
+    sheet.pageSetup = { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.3, right: 0.3, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } };
+    sheet.pageSetup.printTitlesRow = '4:4';
+  }
   const buf = await wb.xlsx.writeBuffer();
   return new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }

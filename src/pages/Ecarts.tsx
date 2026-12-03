@@ -37,7 +37,7 @@ export default function Ecarts() {
       {list.length === 0 ? (
         <Empty icon={<ListChecks size={40} />} title="Aucun écart" text="Modifiez les filtres ou saisissez un nouvel écart." />
       ) : (
-        <div className="grid gap-2 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2 [&>*]:min-w-0">
           {list.slice(0, limit).map((e) => <EcartCard key={e.id} e={e} data={data} />)}
         </div>
       )}
